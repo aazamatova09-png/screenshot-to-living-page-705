@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application rules
+- Keep the interior wizard in a root-scoped React context; room photos remain in memory and are sent only for an explicitly requested analysis, avoiding unnecessary retention.
+- Run image analysis inside a validated server function using the generated AI Gateway contract; no model credentials enter browser code.
+- Treat AI outputs as design concepts, not verified commerce data; totals stay unavailable until a real catalogue supplies prices.
+- Give each screen its own TanStack content route and head metadata so navigation and direct links remain valid.
