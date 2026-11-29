@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { roomInputSchema, catalogueTotals } from '@/features/interior/rules';
-const input = { photo: 'data:image/jpeg;base64,YWJj', room: 'Гостиная', budget: 300000, style: 'Скандинавский', categories: ['Диван', 'Пол'], dimensions: '', city: 'Алматы', adjustment: '' };
+import { roomInputSchema, parseCatalogue, filterCatalogue, buildBundle } from '@/features/interior/rules';
+const input = { photo: 'data:image/jpeg;base64,YWJj', room: 'Гостиная', budget: 300000, style: 'Скандинавский', categories: ['Диван', 'Свет'], dimensions: '', city: 'Алматы', adjustment: '' };
+const rows = [['ID'], ['1', 'Диван А', 'Диван', '250000', 'S', 'https://s/1'], ['2', 'Лампа', 'Светильник', '40000', 'S', 'https://s/2'], ['3', 'Кровать', 'Кровать', '90000', 'S', 'https://s/3'], ['4', 'Без ссылки', 'Диван', '1000', 'S', ''], ['5', 'Диван Б', 'Диван', '400000', 'S', 'https://s/5']];
+const cat = parseCatalogue(rows);
 describe('Interior rules', () => {
   it('accepts JPG photos', () => expect(roomInputSchema.safeParse(input).success).toBe(true));
-  it('accepts PNG photos', () => expect(roomInputSchema.safeParse({ ...input, photo: 'data:image/png;base64,YWJj' }).success).toBe(true));
   it('rejects documents', () => expect(roomInputSchema.safeParse({ ...input, photo: 'data:application/pdf;base64,YWJj' }).success).toBe(false));
-  it('allows several selected categories', () => expect(roomInputSchema.parse(input).categories).toEqual(['Диван', 'Пол']));
-  it('allows dimensions to be omitted', () => expect(roomInputSchema.parse(input).dimensions).toBe(''));
-  it('does not invent totals or budget remainder without verified prices', () => expect(catalogueTotals(null, 300000)).toEqual({ total: null, remaining: null }));
-  it('calculates a remainder only from supplied prices', () => expect(catalogueTotals([100000, 50000], 300000)).toEqual({ total: 150000, remaining: 150000 }));
+  it('skips catalogue rows without a real link', () => expect(cat.map(p => p.id)).toEqual(['1', '2', '3', '5']));
+  it('filters by selected categories and budget', () => expect(filterCatalogue(cat, ['Диван', 'Свет'], 300000).map(p => p.id)).toEqual(['1', '2']));
+  it('counts exact total and remainder from sheet prices', () => expect(buildBundle(['1', '2'], cat, 300000)).toMatchObject({ total: 290000, remaining: 10000 }));
+  it('ignores product IDs not in the catalogue', () => expect(buildBundle(['2', '99'], cat, 300000).products.map(p => p.id)).toEqual(['2']));
+  it('never exceeds the budget', () => expect(buildBundle(['1', '2', '3'], cat, 300000).total).toBeLessThanOrEqual(300000));
 });

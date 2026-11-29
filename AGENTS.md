@@ -32,5 +32,5 @@ use the editor.
 ## Application rules
 - Keep the interior wizard in a root-scoped React context; room photos remain in memory and are sent only for an explicitly requested analysis, avoiding unnecessary retention.
 - Run image analysis inside a validated server function using the generated AI Gateway contract; no model credentials enter browser code.
-- Treat AI outputs as design concepts, not verified commerce data; totals stay unavailable until a real catalogue supplies prices.
+- Products come only from the connected Google Sheet (server-side, cached); the AI picks IDs, and the server resolves them, computes totals from sheet prices and enforces the budget, so no price or link is ever AI-invented.
 - Give each screen its own TanStack content route and head metadata so navigation and direct links remain valid.
