@@ -12,6 +12,7 @@
   --color-popover: var(--card);
   --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--primary);
@@ -37,6 +38,7 @@
   --foreground: oklch(0.30284275 0.00915994 248.13047);
   --card: oklch(0.99999999 0.00000004 89.87556);
   --primary: oklch(0.54523156 0.07841896 184.89371);
+  --primary-hover: #24635C;
   --primary-foreground: oklch(0.99999999 0.00000004 89.87556);
   --secondary: oklch(0.91770657 0.03088336 178.87492);
   --blue-accent: oklch(0.74270315 0.07366846 237.72045);
@@ -170,14 +172,15 @@ fieldset.field-group legend.field-label { width: 100%; padding: 0; }
 .bundle-money strong { font-size: 20px; font-weight: 500; }
 .bundle-money p { font-size: 10px; color: var(--muted-foreground); margin-top: 6px; }
 .result-bottom { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-block: 30px 50px; }
-.result-bottom a:not(.primary-link) { font-size: 12px; color: var(--link); display: flex; align-items: center; gap: 7px; }
+.result-bottom > a:not([data-slot="button"]) { font-size: 12px; color: var(--link); display: flex; align-items: center; gap: 7px; }
 .comparison-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 18px; background: var(--card); }
-.comparison-table { border-collapse: collapse; width: 100%; min-width: 710px; font-size: 13px; }
-.comparison-table th,.comparison-table td { text-align: left; padding: 25px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.comparison-table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 710px; font-size: 14px; line-height: 1.5; }
+.comparison-table tr { height: auto; }
+.comparison-table th,.comparison-table td { text-align: left; padding: 8px 10px; height: auto; border-bottom: 1px solid var(--border); vertical-align: top; word-break: normal; overflow-wrap: normal; hyphens: none; }
 .comparison-table thead { background: var(--secondary); color: var(--primary); }
-.comparison-table th { font-weight: 500; }
-.comparison-table thead strong { display: block; font-family: var(--font-display); font-size: 22px; margin-top: 6px; }
-.comparison-table tbody th { color: var(--muted-foreground); width: 24%; }
+.comparison-table th { font-size: 13px; font-weight: 500; }
+.comparison-table thead strong { display: block; font-size: 13px; margin-top: 4px; }
+.comparison-table tbody th { color: var(--muted-foreground); width: 150px; }
 .comparison-table tr:last-child td,.comparison-table tr:last-child th { border: 0; }
 .comparison-note { font-size: 11px; color: var(--muted-foreground); text-align: center; margin-block: 25px 45px; }
 .empty-session { min-height: 60vh; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-block: 60px; }
@@ -235,8 +238,9 @@ main { animation: appear .5s ease-out; }
   .result-summary { margin-bottom: 23px; }
   .analysis-grid { gap: 17px; }
   .result-bottom { flex-direction: column-reverse; align-items: stretch; }
-  .result-bottom > a:not(.primary-link) { justify-content: center; }
+  .result-bottom > a:not([data-slot="button"]) { justify-content: center; }
   .bundle-card { padding: 23px; }
-  .comparison-table td,.comparison-table th { padding: 20px; }
+  .comparison-table tr > :first-child { position: sticky; left: 0; z-index: 1; width: 130px; min-width: 130px; background: var(--card); border-right: 1px solid var(--border); }
+  .comparison-table thead tr > :first-child { background: var(--secondary); z-index: 2; }
   .information-page { padding-block: 0 35px; }
 }

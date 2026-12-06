@@ -21,6 +21,14 @@ export type RoomType = typeof roomTypes[number];
 export type StyleOption = typeof styleOptions[number];
 export type UpdateScope = typeof updateScopes[number];
 
+export function getRenovationPolicy(scope: UpdateScope) {
+  return {
+    includeCatalogueBundles: scope !== 'Обновить отделку',
+    includeFinishingAdvice: scope !== 'Дополнить интерьер',
+    catalogueGroups: Object.keys(categoryGroups).filter(group => group !== 'Пол и стены') as CategoryGroup[],
+  };
+}
+
 const measurement = z.number().finite().min(0.5).max(1000).nullable();
 
 export function calculateArea(length: number | null, width: number | null) {
