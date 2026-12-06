@@ -1,11 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { roomInputSchema, parseCatalogue, filterCatalogue, buildBundle } from '@/features/interior/rules';
-const input = { photo: 'data:image/jpeg;base64,YWJj', room: 'Гостиная', budget: 300000, style: 'Скандинавский', categories: ['Диван', 'Свет'], dimensions: '', city: 'Алматы', adjustment: '' };
+import { roomInputSchema, parseCatalogue, filterCatalogue, buildBundle, calculateArea, roomTypes } from '@/features/interior/rules';
+const input = { photo: 'data:image/jpeg;base64,YWJj', room: 'Гостиная', budget: 300000, style: 'Скандинавский', customStyle: '', categories: ['Диван', 'Свет'], length: null, width: null, area: null, updateScope: 'Дополнить интерьер', city: 'Алматы', adjustment: '' };
 const rows = [['ID'], ['1', 'Диван А', 'Диван', '250000', 'S', 'https://s/1'], ['2', 'Лампа', 'Светильник', '40000', 'S', 'https://s/2'], ['3', 'Кровать', 'Кровать', '90000', 'S', 'https://s/3'], ['4', 'Без ссылки', 'Диван', '1000', 'S', ''], ['5', 'Диван Б', 'Диван', '400000', 'S', 'https://s/5']];
 const cat = parseCatalogue(rows);
 describe('Interior rules', () => {
   it('accepts JPG photos', () => expect(roomInputSchema.safeParse(input).success).toBe(true));
   it('rejects documents', () => expect(roomInputSchema.safeParse({ ...input, photo: 'data:application/pdf;base64,YWJj' }).success).toBe(false));
+  it.each(roomTypes)('accepts room type %s and the default update scope', room => expect(roomInputSchema.safeParse({ ...input, room }).success).toBe(true));
+  it('calculates decimal room area from length and width', () => expect(calculateArea(3.5, 4.2)).toBe(14.7));
+  it('passes dimensions, area, custom style and update scope to the validated AI input', () => {
+    const result = roomInputSchema.safeParse({ ...input, room: 'Кабинет', style: null, customStyle: 'Средиземноморский', length: 3.5, width: 4.2, area: 14.7, updateScope: 'Комплексное обновление' });
+    expect(result.success).toBe(true);
+  });
+  it('rejects measurements below 0.5 metres', () => expect(roomInputSchema.safeParse({ ...input, length: 0.4 }).success).toBe(false));
+  it('rejects negative measurements', () => expect(roomInputSchema.safeParse({ ...input, width: -2 }).success).toBe(false));
+  it('rejects an area that does not match the dimensions', () => expect(roomInputSchema.safeParse({ ...input, length: 3.5, width: 4.2, area: 15 }).success).toBe(false));
   it('skips catalogue rows without a real link', () => expect(cat.map(p => p.id)).toEqual(['1', '2', '3', '5']));
   it('filters by selected categories and budget', () => expect(filterCatalogue(cat, ['Диван', 'Свет'], 300000).map(p => p.id)).toEqual(['1', '2']));
   it('counts exact total and remainder from sheet prices', () => expect(buildBundle(['1', '2'], cat, 300000)).toMatchObject({ total: 290000, remaining: 10000 }));

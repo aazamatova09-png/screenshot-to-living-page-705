@@ -14,16 +14,37 @@ export const categoryGroups = {
 export type CategoryGroup = keyof typeof categoryGroups;
 const groupNames = Object.keys(categoryGroups) as [CategoryGroup, ...CategoryGroup[]];
 
+export const roomTypes = ['Гостиная', 'Спальня', 'Кухня', 'Ванная', 'Детская', 'Кабинет', 'Прихожая', 'Столовая', 'Другое'] as const;
+export const styleOptions = ['Скандинавский', 'Минимализм', 'Лофт', 'Современный', 'Классический', 'Неоклассика', 'Japandi', 'Бохо', 'Хай-тек', 'Эко-стиль', 'Прованс', 'Подберите за меня'] as const;
+export const updateScopes = ['Дополнить интерьер', 'Обновить отделку', 'Комплексное обновление'] as const;
+export type RoomType = typeof roomTypes[number];
+export type StyleOption = typeof styleOptions[number];
+export type UpdateScope = typeof updateScopes[number];
+
+const measurement = z.number().finite().min(0.5).max(1000).nullable();
+
+export function calculateArea(length: number | null, width: number | null) {
+  if (length === null || width === null || length < 0.5 || width < 0.5) return null;
+  return Math.round(length * width * 100) / 100;
+}
+
 export const roomInputSchema = z.object({
   photo: z.string().max(12_000_000).regex(/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/),
-  room: z.enum(['Гостиная', 'Спальня', 'Кухня']),
+  room: z.enum(roomTypes),
   budget: z.number().finite().positive(),
-  style: z.enum(['Скандинавский', 'Минимализм', 'Лофт']),
+  style: z.enum(styleOptions).nullable(),
+  customStyle: z.string().trim().max(100),
   categories: z.array(z.enum(groupNames)).min(1),
-  dimensions: z.string().max(100),
+  length: measurement,
+  width: measurement,
+  area: z.number().finite().positive().max(1_000_000).nullable(),
+  updateScope: z.enum(updateScopes),
   city: z.string().min(1).max(100),
   adjustment: z.enum(['', 'Дешевле', 'Другой цвет', 'Другой стиль']),
   previousIds: z.array(z.string().max(20)).max(60).optional(),
+}).superRefine((input, context) => {
+  if (!input.style && !input.customStyle) context.addIssue({ code: 'custom', path: ['customStyle'], message: 'Выберите или введите стиль.' });
+  if (input.area !== calculateArea(input.length, input.width)) context.addIssue({ code: 'custom', path: ['area'], message: 'Площадь должна соответствовать длине и ширине.' });
 });
 export type RoomInput = z.infer<typeof roomInputSchema>;
 
