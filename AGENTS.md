@@ -33,4 +33,5 @@ use the editor.
 - Keep the interior wizard in a root-scoped React context; room photos remain in memory and are sent only for an explicitly requested analysis, avoiding unnecessary retention.
 - Run image analysis inside a validated server function using the generated AI Gateway contract; no model credentials enter browser code.
 - Products come only from the connected Google Sheet (server-side, cached); the AI picks IDs, and the server resolves them, computes totals from sheet prices and enforces the budget, so no price or link is ever AI-invented.
+- Load the complete sheet using values:batchGet with A1 notation in query parameters and coalesce concurrent reads; this avoids encoded sheet names in gateway paths and fixed row limits before category filtering.
 - Give each screen its own TanStack content route and head metadata so navigation and direct links remain valid.
