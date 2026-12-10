@@ -4,12 +4,12 @@ import { z } from 'zod';
 export const categoryGroups = {
   'Диван': ['Диван', 'Кресло', 'Пуф'],
   'Кровать': ['Кровать', 'Прикроватная тумба'],
-  'Столы': ['Журнальный стол', 'Обеденный стол', 'Рабочий стол', 'Стол', 'Консоль'],
+  'Столы': ['Журнальный стол', 'Обеденный стол', 'Кухонный стол', 'Письменный стол', 'Рабочий стол', 'Стол', 'Консоль'],
   'Стулья': ['Стул', 'Барный стул', 'Офисное кресло'],
-  'Хранение': ['Шкаф', 'Стеллаж', 'ТВ-тумба', 'Тумба', 'Комод/тумба', 'Навесной шкаф', 'Полка', 'Витрина', 'Шкаф для ванной'],
+  'Хранение': ['Шкаф', 'Стеллаж', 'ТВ-тумба', 'Тумба', 'Комод', 'Комод/тумба', 'Навесной шкаф', 'Полка', 'Витрина', 'Шкаф для ванной', 'Пенал для ванной'],
   'Свет': ['Светильник', 'Настольная лампа'],
   'Пол и стены': ['Напольное покрытие', 'Плитка', 'Ковер', 'Обои'],
-  'Декор': ['Декор', 'Ваза', 'Текстиль', 'Подушка', 'Зеркало', 'Плед'],
+  'Декор': ['Декор', 'Ваза', 'Посуда', 'Текстиль', 'Подушка', 'Зеркало', 'Плед'],
 } as const;
 export type CategoryGroup = keyof typeof categoryGroups;
 const groupNames = Object.keys(categoryGroups) as [CategoryGroup, ...CategoryGroup[]];
@@ -78,6 +78,42 @@ export function parseCatalogue(rows: string[][]): Product[] {
 export function filterCatalogue(products: Product[], groups: CategoryGroup[], budget: number) {
   const allowed = new Set<string>(groups.flatMap(g => categoryGroups[g]));
   return products.filter(p => allowed.has(p.category) && p.price <= budget);
+}
+
+const lighting = ['Светильник', 'Настольная лампа'];
+const decor = ['Декор', 'Ваза', 'Текстиль', 'Подушка', 'Плед'];
+const living = ['Диван', 'Кровать', 'Кресло', 'Пуф', 'Журнальный стол', 'Прикроватная тумба', 'ТВ-тумба', 'Тумба', 'Комод', 'Комод/тумба', 'Ковер', ...decor, ...lighting];
+export const roomCatalogueCategories: Record<RoomType, readonly string[]> = {
+  'Кухня': ['Обеденный стол', 'Кухонный стол', 'Стол', 'Стул', 'Барный стул', 'Посуда', ...decor, ...lighting],
+  'Столовая': ['Обеденный стол', 'Кухонный стол', 'Стол', 'Стул', 'Барный стул', 'Посуда', ...decor, ...lighting],
+  'Детская': ['Кровать', 'Пуф', 'Стеллаж', ...decor, ...lighting],
+  'Прихожая': ['Консоль', 'Зеркало', 'Пуф', 'Тумба', 'Комод/тумба', ...lighting],
+  'Кабинет': ['Письменный стол', 'Рабочий стол', 'Офисное кресло', 'Стеллаж', 'Настольная лампа'],
+  'Ванная': ['Шкаф для ванной', 'Пенал для ванной', 'Зеркало', 'Плитка', 'Декор', 'Ваза'],
+  'Гостиная': living,
+  'Спальня': living,
+  'Другое': Object.values(categoryGroups).flat(),
+};
+
+/** Expand only to suitable, real sheet rows; selected groups are preferences, not a room-blocking gate. */
+export function selectRoomCatalogue(products: Product[], input: Pick<RoomInput, 'room' | 'budget' | 'categories' | 'updateScope'>) {
+  if (!getRenovationPolicy(input.updateScope).includeCatalogueBundles) return [];
+  const normalize = (value: string) => value.trim().toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
+  const allowed = new Set(roomCatalogueCategories[input.room].map(normalize));
+  const preferred = new Set(input.categories.flatMap(group => categoryGroups[group]).map(normalize));
+  return products.filter(product => {
+    const category = normalize(product.category);
+    if (product.price > input.budget || !allowed.has(category)) return false;
+    if (input.room === 'Детская' && category === 'кровать') {
+      return /(?:^|\D)120(?:\s*(?:[×xх*]|см)|\b)/i.test(`${product.size} ${product.name}`);
+    }
+    return true;
+  }).sort((a, b) => Number(preferred.has(normalize(b.category))) - Number(preferred.has(normalize(a.category))));
+}
+
+export function describeCityOrdering(products: Product[], city: string) {
+  const stores = [...new Set(products.map(product => product.store.trim()).filter(Boolean))];
+  return `Город заказа: ${city.trim()}. ${stores.length ? `Позиции из ${stores.join(', ')}: ` : ''}возможность заказа и доставки по Казахстану в этот город, наличие и стоимость доставки уточните у магазина.`;
 }
 
 /** Resolve AI-chosen IDs against the catalogue; drop unknown/duplicate IDs and the most expensive items until the bundle fits the budget. */

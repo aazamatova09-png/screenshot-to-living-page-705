@@ -8,3 +8,7 @@
 - [x] Restore full catalogue loading and verify all category groups and room types
 - [x] Mint comparison button and compact mobile comparison table
 - [x] Dimension-aware AI guidance and distinct renovation policies
+- [x] Verify sheet-only products and explicit catalogue failures
+- [x] Add flexible room-aware catalogue selection and regression tests
+- [x] Include city and truthful store delivery information in bundle descriptions
+- [x] Verify real room selection without design changes

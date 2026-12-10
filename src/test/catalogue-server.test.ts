@@ -59,4 +59,10 @@ describe('Full Google Sheets catalogue', () => {
     expect(await loadCatalogue()).toHaveLength(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+  it('never substitutes built-in products for an inaccessible or empty sheet', async () => {
+    const { loadCatalogue, fetchMock } = await setup([['ID']]);
+    fetchMock.mockResolvedValueOnce(new Response('Unavailable', { status: 503 }));
+    await expect(loadCatalogue()).rejects.toThrow('Sheets request failed [503]: Unavailable');
+    await expect(loadCatalogue()).rejects.toThrow('Sheets catalogue contains no valid products');
+  });
 });
