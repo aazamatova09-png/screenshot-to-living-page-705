@@ -129,3 +129,24 @@ export function buildBundle(ids: string[], catalogue: Product[], budget: number)
 }
 
 export const formatMoney = (value: number) => new Intl.NumberFormat('ru-RU').format(value) + ' ₸';
+
+/** Requested category groups that have no product in a bundle (finishes group excluded). */
+export function missingGroups(products: Pick<Product, 'category'>[], requested: CategoryGroup[]): CategoryGroup[] {
+  const present = new Set(products.map(p => p.category));
+  return requested.filter(g => g !== 'Пол и стены' && !categoryGroups[g].some(c => present.has(c)));
+}
+
+// Indicative repair rates, ₸ per m² of floor area (not supplier quotes).
+export const renovationWorks = {
+  'Покраска стен': 4500,
+  'Обои': 6000,
+  'Ламинат': 9000,
+  'Плитка': 15000,
+  'Натяжной потолок': 5500,
+  'Электрика': 7000,
+} as const;
+export type RenovationWork = keyof typeof renovationWorks;
+export function estimateRenovation(area: number, works: RenovationWork[], furnitureTotal = 0) {
+  const worksTotal = Math.round(works.reduce((sum, w) => sum + renovationWorks[w] * area, 0));
+  return { worksTotal, furnitureTotal, total: worksTotal + furnitureTotal };
+}

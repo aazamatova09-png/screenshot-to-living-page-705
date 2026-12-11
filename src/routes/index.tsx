@@ -1,21 +1,27 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowRight, ImagePlus, Sparkles, Layers3, ShieldCheck, Leaf } from 'lucide-react';
+import { ArrowRight, Lightbulb, PenTool, ClipboardList, Hammer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import room from '@/assets/quiet-living-room.png.asset.json';
-import { pageHead } from '@/features/interior/shell';
+import { pageHead, studioTools } from '@/features/interior/shell';
+import { articles } from '@/features/studio/journal';
 
 export const Route = createFileRoute('/')({
-  head: () => pageHead('Ваш интерьер. Ваш стиль. Ваш бюджет.', 'Загрузите фото комнаты и подберите мебель и материалы под ваш стиль и бюджет в Казахстане.'),
+  head: () => pageHead('ИИ-студия дизайна интерьера', 'Создайте пространство, в котором хорошо: подбор мебели, визуализация, палитры и расчёт ремонта в Казахстане.'),
   component: Home,
 });
-const steps = [
-  { number: '01', title: 'Фото и бюджет', text: 'Одна фотография, ваши пожелания и комфортный бюджет.', icon: ImagePlus },
-  { number: '02', title: 'Анализ ИИ', text: 'Внимание к деталям: цветам, свету и характеру вашей комнаты.', icon: Sparkles },
-  { number: '03', title: 'Готовые комплекты', text: 'Мебель и материалы из местных магазинов — когда цены подтверждены.', icon: Layers3 },
+const stages = [
+  { title: 'Inspire', text: 'Журнал, палитры и каталог для поиска своего настроения.', icon: Lightbulb },
+  { title: 'Create', text: 'Подбор мебели по фото и ИИ-визуализация комнаты.', icon: PenTool },
+  { title: 'Plan', text: 'Смета ремонта и комплекты в рамках бюджета.', icon: ClipboardList },
+  { title: 'Realize', text: 'Ссылки на магазины и консультация дизайнера.', icon: Hammer },
 ];
-export function ProcessCards() {
-  return <div className="process-grid">{steps.map(({ number, title, text, icon: Icon }) => <article key={number} className="process-card"><div className="process-top"><span className="process-number">{number}</span><span className="icon-tile"><Icon size={19} strokeWidth={1.5} /></span></div><h3>{title}</h3><p>{text}</p></article>)}</div>;
-}
+const toolText: Record<string, string> = { '/match': 'Комплекты мебели из реального каталога под ваш бюджет.', '/vision': 'Новый облик вашей комнаты по фотографии.', '/assistant': 'Ответы на вопросы о стиле, свете и планировке.', '/palette': 'Готовые сочетания цветов для стен и текстиля.', '/budget': 'Ориентировочная стоимость работ и мебели.' };
 function Home() {
-  return <main><section className="container home-hero"><div className="hero-copy"><p className="eyebrow">Пространство, в котором хорошо</p><h1>Ваш интерьер.<span>Ваш стиль.</span><span>Ваш бюджет.</span></h1><p className="hero-subtitle">Загрузите фото комнаты и получите 2–3 комплекта из местных магазинов.</p><div className="hero-action"><Button asChild variant="hero" size="lg"><Link to="/room">Подобрать интерьер <ArrowRight size={18} /></Link></Button></div><p className="hero-note"><ShieldCheck size={14} strokeWidth={1.5} /> Без лишних покупок и случайных решений</p></div><div className="hero-visual"><img className="hero-photo" src={room.url} alt="Светлая гостиная с белым диваном, мягким дневным светом и зелёными акцентами" /><div className="photo-label"><div><strong>Тихая гармония в каждой детали</strong><p>Вдохновение для вашего пространства</p></div><Leaf size={23} strokeWidth={1.3} /></div></div></section><section className="container process-section"><div className="section-heading"><h2>От фотографии — к вашему дому</h2><p>Три простых шага. Одно цельное пространство.</p></div><ProcessCards /></section></main>;
+  return <main>
+    <section className="container home-hero"><div className="hero-copy"><p className="eyebrow">Inspire · Create · Plan · Realize</p><h1>Создайте пространство,<span>в котором хорошо</span></h1><p className="hero-subtitle">INSPIRE · CREATE · PLAN · REALIZE — Ваша персональная ИИ-студия архитектуры и дизайна интерьера</p><div className="hero-action"><Button asChild variant="hero" size="lg"><Link to="/match">Создать дизайн-проект <ArrowRight size={18} /></Link></Button></div></div><div className="hero-visual"><img className="hero-photo" src={room.url} alt="Светлая гостиная с белым диваном и мягким дневным светом" /></div></section>
+    <section className="container process-section"><div className="section-heading"><h2>Четыре этапа</h2><p>От идеи — к готовому дому.</p></div><div className="tool-grid">{stages.map(({ title, text, icon: Icon }, i) => <article key={title} className="process-card"><div className="process-top"><span className="process-number">0{i + 1}</span><span className="icon-tile"><Icon size={19} strokeWidth={1.5} /></span></div><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+    <section className="container process-section"><div className="section-heading"><h2>Инструменты студии</h2></div><div className="tool-grid">{studioTools.map(({ title, url, icon: Icon }) => <Link key={url} to={url} className="tool-card"><span className="icon-tile"><Icon size={19} strokeWidth={1.5} /></span><h3>{title}</h3><p>{toolText[url]}</p></Link>)}</div></section>
+    <section className="container process-section"><div className="section-heading"><h2>Журнал</h2><Link to="/journal" className="text-sm text-link">Все статьи</Link></div><div className="tool-grid">{articles.map(a => <Link key={a.slug} to="/journal" hash={a.slug} className="tool-card"><h3>{a.title}</h3><p>{a.lead}</p></Link>)}</div></section>
+    <section className="container process-section"><div className="panel flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between"><div><h2 className="text-2xl text-primary">Оставить заявку</h2><p className="mt-2 text-sm text-muted-foreground">Расскажите о своём проекте — мы свяжемся с вами.</p></div><Button asChild variant="compare" size="lg"><Link to="/consultation">Оставить заявку <ArrowRight /></Link></Button></div></section>
+  </main>;
 }

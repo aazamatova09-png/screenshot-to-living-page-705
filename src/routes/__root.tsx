@@ -11,7 +11,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { InteriorProvider } from "@/features/interior/context";
-import { Header, Footer } from "@/features/interior/shell";
+import { AppSidebar, TopBar, AssistantFab, Footer } from "@/features/interior/shell";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -126,8 +128,8 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <InteriorProvider><Header /><Outlet /><Footer /></InteriorProvider> breaks all child routes. */}
-      <InteriorProvider><Header /><Outlet /><Footer /></InteriorProvider>
+      {/* Required: nested routes render here. Removing <InteriorProvider><SidebarProvider><div className="flex min-h-screen w-full"><AppSidebar /><div className="flex min-w-0 flex-1 flex-col"><TopBar /><div className="flex-1"><Outlet /></div><Footer /></div></div><AssistantFab /><Toaster /></SidebarProvider></InteriorProvider> breaks all child routes. */}
+      <InteriorProvider><SidebarProvider><div className="flex min-h-screen w-full"><AppSidebar /><div className="flex min-w-0 flex-1 flex-col"><TopBar /><div className="flex-1"><Outlet /></div><Footer /></div></div><AssistantFab /><Toaster /></SidebarProvider></InteriorProvider>
     </QueryClientProvider>
   );
 }

@@ -34,3 +34,13 @@ describe('Interior rules', () => {
   it('ignores product IDs not in the catalogue', () => expect(buildBundle(['2', '99'], cat, 300000).products.map(p => p.id)).toEqual(['2']));
   it('never exceeds the budget', () => expect(buildBundle(['1', '2', '3'], cat, 300000).total).toBeLessThanOrEqual(300000));
 });
+
+import { missingGroups, estimateRenovation } from '@/features/interior/rules';
+describe('studio rules', () => {
+  it('lists requested groups absent from a bundle', () => {
+    expect(missingGroups([{ category: 'Диван' }], ['Диван', 'Свет', 'Пол и стены'])).toEqual(['Свет']);
+  });
+  it('estimates works by area plus furniture', () => {
+    expect(estimateRenovation(10, ['Покраска стен', 'Ламинат'], 100000)).toEqual({ worksTotal: 135000, furnitureTotal: 100000, total: 235000 });
+  });
+});

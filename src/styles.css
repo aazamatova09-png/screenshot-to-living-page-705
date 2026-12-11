@@ -28,6 +28,16 @@
   --color-link: var(--link);
   --color-warning: var(--warning);
   --color-blue-accent: var(--blue-accent);
+  --color-mint: var(--mint);
+  --color-terracotta: var(--warning);
+  --color-sidebar: var(--card);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-accent: var(--mint);
+  --color-sidebar-accent-foreground: var(--primary);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--primary);
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 18px;
@@ -48,6 +58,7 @@
   --border: color-mix(in oklab, var(--primary) 17%, var(--background));
   --soft-shadow: 0 12px 42px color-mix(in oklab, var(--foreground) 5%, transparent);
   --area-highlight: #D9EFEA;
+  --mint: #CFEBE4;
 }
 @layer base {
   * { border-color: var(--border); box-sizing: border-box; }
@@ -244,3 +255,31 @@ main { animation: appear .5s ease-out; }
   .comparison-table thead tr > :first-child { background: var(--secondary); z-index: 2; }
   .information-page { padding-block: 0 35px; }
 }
+
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 8px 20px; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--background) 92%, transparent); backdrop-filter: blur(8px); }
+.topbar-project { flex: 1; min-width: 0; }
+.topbar-project small { display: block; font-size: 10px; color: var(--muted-foreground); }
+.topbar-project strong { display: block; font-family: var(--font-display); font-weight: 500; font-size: 16px; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar .header-city { display: flex; }
+.sidebar-logo { display: block; padding: 8px 6px; }
+.sidebar-logo img { width: 100%; max-width: 190px; height: auto; display: block; }
+[data-collapsible="icon"] .sidebar-logo img { object-fit: cover; object-position: left; width: 32px; height: 32px; }
+.avatar-dot { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: var(--primary); }
+.assistant-fab { position: fixed; right: 22px; bottom: 22px; z-index: 40; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); box-shadow: var(--soft-shadow); transition: background .2s; }
+.assistant-fab:hover { background: var(--primary-hover); }
+.incomplete-warning { margin-top: 12px; padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.6; color: var(--warning); background: color-mix(in oklab, var(--warning) 10%, var(--card)); border: 1px solid color-mix(in oklab, var(--warning) 35%, var(--card)); }
+.bundle-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.tool-card { display: block; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; color: var(--foreground); transition: border-color .2s; }
+.tool-card:hover { border-color: var(--primary); }
+.tool-card h3 { font-size: 19px; margin-top: 16px; }
+.tool-card p { font-size: 12px; color: var(--muted-foreground); line-height: 1.7; margin-top: 8px; }
+.studio-page { padding-bottom: 60px; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+.chat-log { display: flex; flex-direction: column; gap: 10px; min-height: 280px; max-height: 55vh; overflow-y: auto; }
+.chat-bubble { max-width: 85%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+.chat-bubble.user { align-self: flex-end; background: var(--primary); color: var(--primary-foreground); }
+.chat-bubble.assistant { align-self: flex-start; background: var(--mint); color: var(--foreground); }
+.swatch-row { display: flex; height: 70px; border-radius: 12px; overflow: hidden; }
+.swatch-row span { flex: 1; }
+@media(max-width: 640px) { .topbar .header-city { display: none; } .bundle-actions { grid-template-columns: 1fr; } .assistant-fab { right: 16px; bottom: 16px; } }

@@ -14,7 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      consultation_requests: {
+        Row: {
+          city: string
+          created_at: string
+          id: string
+          message: string
+          name: string
+          phone: string
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string
+          created_at?: string
+          id?: string
+          message?: string
+          name: string
+          phone: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          id?: string
+          message?: string
+          name?: string
+          phone?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
